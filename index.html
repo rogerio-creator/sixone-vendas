@@ -107,7 +107,7 @@ const nuvem=(()=>{const C={},subs=[];let ult='',lido=false;const col=c=>C[c]??=n
   liga(){let fila=false;const v=async()=>{if(fila||document.hidden)return;fila=true;try{await poll();if($('sync').textContent.startsWith('Sem conexão'))$('sync').textContent=''}catch(e){$('sync').textContent='Sem conexão. Tentando de novo.'}fila=false};setInterval(v,4000);document.addEventListener('visibilitychange',v);return v()}}})();
 // listas: arquivos fechados com chave; a chave só é entregue a quem fez login
 let CHV=null;async function lista(n){const k=CHV??=await crypto.subtle.importKey('raw',Uint8Array.from(atob(nuvem.col('config').get('chave').k),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
- const r=await fetch('dados/'+n+'.bin');if(!r.ok)throw 0;const b=new Uint8Array(await r.arrayBuffer()),c=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));
+ const r=await fetch('dados/'+n+'.bin?v=edfd4a8822');if(!r.ok)throw 0;const b=new Uint8Array(await r.arrayBuffer()),c=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));
  return new Response(new Blob([c]).stream().pipeThrough(new DecompressionStream('gzip'))).json()}
 // links curtos de resposta
 const TK=new Map(),TR=new Map();function convite(tipo,l,quem,r,q){const k=[tipo,l.id,quem,r,q].join('|');if(!TK.has(k)){const t=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x&31]).join('');TK.set(k,t);TR.set(t,{token:t,tipo,cnpj:l.id,quem,r:r||null,quando:q,loja:l.nome,cidade:l.cidade+'-'+l.uf})}return TK.get(k)}
