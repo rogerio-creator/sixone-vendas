@@ -141,6 +141,7 @@ async function exclui(id){try{await nuvem.poll()}catch(e){}const m=M.get(id);if(
  const u=h.at(-1),r={...(m.cat?{cat:m.cat}:{}),...(m.mot?{mot:m.mot}:{})};await grava(id,u&&u.s!=='agendou'?{...r,s:u.s,quando:u.quando||'',p:u.p||'',hist:h}:Object.keys(r).length?{...r,hist:[]}:null);repinta()}
 function preparaZera(){$('pzera').hidden=!GS;$('zb').onclick=async()=>{if($('zt').value.trim().toUpperCase()!=='ZERAR'){$('zm').textContent='Digite ZERAR no campo para confirmar.';return}$('zb').disabled=true;$('zm').textContent='Zerando…';
  try{if(M.size)baixa();const n=await rpc('zerar',{});await nuvem.poll();$('zt').value='';$('zm').textContent=n?`Pronto. ${n} ${n===1?'loja voltou':'lojas voltaram'} para A ligar.`:'Já estava tudo zerado.';S.ab='';S.d={};pintaEq();conta()}catch(e){$('zm').textContent='Não consegui zerar. Confira a internet e tente de novo.'}$('zb').disabled=false}}
+addEventListener('hashchange',()=>{if(/^#acesso=/.test(location.hash))location.reload()});
 const K={rx:'#9b88f0',vd:'#38b97f',az:'#5a9df0',lm:'#a9c232',vm:'#f0565b',lj:'#f5934a',tq:'#30bcc0',rs:'#ea80ba'};
 const COR={AM:'rx',AC:'lj',RO:'lm',RR:'tq',PA:'az',AP:'lj',TO:'rs',MA:'vd',PI:'lj',CE:'az',RN:'lm',PB:'vm',PE:'rx',AL:'vd',SE:'az',BA:'lm',MT:'vd',MS:'tq',GO:'vm',DF:'az',MG:'vd',SP:'az',RJ:'lj',ES:'rs',PR:'lm',SC:'lj',RS:'rx'};
 const UFS=['PR','SC','SP','GO','DF','MT','MG','PB','RN','PE','BA','RS','CE','MA','RJ','TO','AM','RO','AC','RR','AP','MS','PI']; // estados que já têm lista: um arquivo UF.json para cada
