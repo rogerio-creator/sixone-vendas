@@ -183,7 +183,7 @@ const sit=l=>M.get(l.id)?.s||'ligar';
 const meu=m=>!m?.p||m.p===EU||!EU;
 const devido=l=>{const m=M.get(l.id);return m?.s==='retornar'&&meu(m)&&(!m.quando||dia(new Date(m.quando))<=dia(new Date()))};
 const soMeus=()=>!S.uf&&!S.reg&&!S.todos&&meus().length>0;
-const area=()=>L.filter(l=>(!S.uf||l.uf===S.uf)&&(!soMeus()||meus().includes(l.uf))&&(!S.reg||REG[S.reg].includes(l.uf))&&(!S.cid||l.cidade===S.cid)),ordem=(a,b)=>a._a-b._a;
+const area=()=>L.filter(l=>(!S.uf||l.uf===S.uf)&&(!soMeus()||meus().includes(l.uf))&&(!S.reg||REG[S.reg].includes(l.uf))&&(!S.cid||l.cidade===S.cid)),dc=l=>/^\d/.test(l.ult||'')?l.ult:'',ordem=(a,b)=>(S.st==='ja'?dc(b).localeCompare(dc(a)):0)||a._a-b._a;
 const passa=l=>!S.st||(S.st==='hoje'?devido(l):S.st==='ja'?!!l.ult:sit(l)===S.st);
 function filtrada(){const q=norm(S.q),n=S.q.replace(/\D/g,'');return area().filter(l=>passa(l)&&(!q||l._b.includes(q)||(n.length>3&&(l.cnpj+' '+l.tel.join(' ')).includes(n)))).sort((a,b)=>devido(b)-devido(a)||(sit(b)==='ligar'||b.id===S.ab)-(sit(a)==='ligar'||a.id===S.ab)||ordem(a,b))}
 
@@ -211,7 +211,7 @@ function pintaFiltros(){const A=area(),n={};for(const l of A)n[sit(l)]=(n[sit(l)
  $('sts').innerHTML=[['','Todas',A.length],['hoje','Retornos de hoje',A.filter(devido).length],...Object.entries(ST).map(([k,v])=>[k,v[0],n[k]||0])].map(([k,t,c])=>`<button data-st="${k}" aria-pressed="${S.st===k}">${t} ${c.toLocaleString('pt-BR')}</button>`).join('');
  const cs={};for(const l of L)if((!S.uf||l.uf===S.uf)&&(!S.reg||REG[S.reg].includes(l.uf)))cs[l.cidade]=(cs[l.cidade]||0)+1;
  if(document.activeElement!==$('cid')||!S.cid)$('cid').innerHTML='<option value="">Todas as cidades</option>'+Object.keys(cs).sort((a,b)=>a.localeCompare(b,'pt')).map(c=>`<option value="${esc(c)}"${c===S.cid?' selected':''}>${esc(c)} (${cs[c]})</option>`).join('');
- $('tit').textContent=S.uf?NOME[S.uf]:S.reg?'Região '+S.reg:soMeus()?'Meus estados':'Todas as lojas';if(S.cid)$('tit').textContent=S.cid;if(S.st==='ja')$('tit').textContent='Já foi cliente'+(S.cid||S.uf||S.reg||soMeus()?', '+$('tit').textContent:'')}
+ $('tit').textContent=S.uf?NOME[S.uf]:S.reg?'Região '+S.reg:soMeus()?'Meus estados':'Todas as lojas';if(S.cid)$('tit').textContent=S.cid;if(S.st==='ja')$('tit').textContent='Já foi cliente'+(S.cid||S.uf||S.reg||soMeus()?', '+$('tit').textContent:'')+'. Parou há menos tempo primeiro'}
 const NT=s=>s>=97?['Excelente','#118a49','#35d883']:s>=92?['Muito bom','#b37a00','#ffc93c']:['Bom','#2a72dc','#74aeff'];
 function opRep(l,v){const c=daCidade(l),pt=new Map(perto(l).map(x=>[x[0],x])),u=doUf(l),o=[...R].filter(([,g])=>!g.fora),op=([k,g])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(g.nome)}${g.ufs?.length?' ('+esc(g.ufs.join(', '))+')':''}${c.includes(k)?', atende '+esc(l.cidade):pt.get(k)?', a '+(+pt.get(k)[1])+' km, atende '+esc(pt.get(k)[2]):''}</option>`;
  const A=o.filter(([k])=>c.includes(k)),B=o.filter(([k])=>!c.includes(k)&&u.includes(k)).sort((a,b)=>(pt.get(a[0])?.[1]??1e4)-(pt.get(b[0])?.[1]??1e4)),C=o.filter(([k])=>!c.includes(k)&&!u.includes(k));
