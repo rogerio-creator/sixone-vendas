@@ -144,7 +144,7 @@ function preparaZera(){$('pzera').hidden=!GS;$('zb').onclick=async()=>{if($('zt'
 addEventListener('hashchange',()=>{if(/^#acesso=/.test(location.hash))location.reload()});
 const K={rx:'#9b88f0',vd:'#38b97f',az:'#5a9df0',lm:'#a9c232',vm:'#f0565b',lj:'#f5934a',tq:'#30bcc0',rs:'#ea80ba'};
 const COR={AM:'rx',AC:'lj',RO:'lm',RR:'tq',PA:'az',AP:'lj',TO:'rs',MA:'vd',PI:'lj',CE:'az',RN:'lm',PB:'vm',PE:'rx',AL:'vd',SE:'az',BA:'lm',MT:'vd',MS:'tq',GO:'vm',DF:'az',MG:'vd',SP:'az',RJ:'lj',ES:'rs',PR:'lm',SC:'lj',RS:'rx'};
-const UFS=['PR','SC','SP','GO','DF','MT','MG','PB','RN','PE','BA','RS','CE','MA','RJ','TO','AM','RO','AC','RR','AP','MS','PI','PA']; // estados que já têm lista: um arquivo UF.json para cada
+const UFS=['PR','SC','SP','GO','DF','MT','MG','PB','RN','PE','BA','RS','CE','MA','RJ','TO','AM','RO','AC','RR','AP','MS','PI','PA','AL','ES','SE']; // estados que já têm lista: um arquivo UF.json para cada
 const NOME={AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
 const REG={Sul:['PR','SC','RS'],Sudeste:['SP','MG','RJ','ES'],'Centro-Oeste':['MT','MS','GO','DF'],Nordeste:['BA','SE','AL','PE','PB','RN','CE','PI','MA'],Norte:['AM','AC','RO','RR','PA','AP','TO']};
 const ST={ligar:['A ligar','--li'],agendou:['Agendou','--ok'],nao_agendou:['Não agendou','--no'],nao_atendeu:['Não atendeu','--na'],retornar:['Retornar','--ret'],errado:['Número errado','--er']};
