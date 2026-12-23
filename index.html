@@ -127,7 +127,7 @@ async function boot(){preparaWa();mapa();document.querySelector('main').inert=tr
   if(GS&&!nuvem.col('representantes').size)for(const[k,d]of Object.entries(await lista('reps')))await nuvem.doc('representantes/'+k).set(d)}
  catch(x){if(x===1){guardaS(null);$('lmsg').textContent='O seu acesso foi encerrado. Fale com o Rogério.'}else $('lmsg').textContent='Sem conexão. Confira a internet e recarregue a página.';return}
  preparaZera();await inicio()}
-function baixa(){const q=x=>'"'+String(x??'').replace(/^([=+@-])/,"'$1").replace(/"/g,'""')+'"',N=new Map(L.map(l=>[l.id,l])),X=[['Loja','CNPJ','Cidade','UF','Telefone','Situação','Data marcada','Representante','Financeiro','Visita','Quem ligou','Quando ligou','Resultado','Observação']];
+function baixa(){const q=x=>'"'+String(x??'').replace(/^([=+@-])/,"'$1").replace(/"/g,'""')+'"',N=new Map(L.filter(l=>l.id!=='teste').map(l=>[l.id,l])),X=[['Loja','CNPJ','Cidade','UF','Telefone','Situação','Data marcada','Representante','Financeiro','Visita','Quem ligou','Quando ligou','Resultado','Observação']];
  for(const[id,m]of M){const l=N.get(id);if(l)for(const h of m.hist?.length?m.hist:[{}])X.push([l.nome,fcnpj(l.cnpj),l.cidade,l.uf,l.tel.map(fone).join(' / '),ST[sit(l)][0],m.quando?new Date(m.quando).toLocaleString('pt-BR'):'',m.v?nrep(m.v.r):'',{liberado:'Liberado',avista:'Só à vista',nao:'Não liberado',esperando:'Esperando'}[m.fin?.st]||'',m.v?VS[m.v.st]?.[0]:'',nome(h.p),h.t?new Date(h.t).toLocaleString('pt-BR'):'',ST[h.s]?.[0]||'',h.obs||''])}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+X.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}));a.download='SIX ONE VENDAS '+dia(new Date())+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 // no computador, pula a página do wa.me: abre o aplicativo ou o WhatsApp Web, conforme onde usa o WhatsApp
@@ -184,7 +184,7 @@ const meu=m=>!m?.p||m.p===EU||!EU;
 const devido=l=>{const m=M.get(l.id);return m?.s==='retornar'&&meu(m)&&(!m.quando||dia(new Date(m.quando))<=dia(new Date()))};
 let AT=[];const base=()=>S.at?AT:L; // AT = clientes SIX ativos, lista à parte que nunca entra na prospecção
 const soMeus=()=>!S.uf&&!S.reg&&!S.todos&&meus().length>0;
-const area=()=>base().filter(l=>(!S.uf||l.uf===S.uf)&&(!soMeus()||meus().includes(l.uf))&&(!S.reg||REG[S.reg].includes(l.uf))&&(!S.cid||l.cidade===S.cid)),dc=l=>/^\d/.test(l.ult||'')?l.ult:'',ordem=(a,b)=>(S.st==='ja'?dc(b).localeCompare(dc(a)):0)||a._a-b._a;
+const area=()=>base().filter(l=>(l.id!=='teste'||/teste/i.test(S.q)||S.ab==='teste')&&(!S.uf||l.uf===S.uf)&&(!soMeus()||meus().includes(l.uf))&&(!S.reg||REG[S.reg].includes(l.uf))&&(!S.cid||l.cidade===S.cid)),dc=l=>/^\d/.test(l.ult||'')?l.ult:'',ordem=(a,b)=>(S.st==='ja'?dc(b).localeCompare(dc(a)):0)||a._a-b._a;
 const passa=l=>!S.st||(S.st==='hoje'?devido(l):S.st==='ja'?!!l.ult:sit(l)===S.st);
 function filtrada(){const q=norm(S.q),n=S.q.replace(/\D/g,'');return area().filter(l=>passa(l)&&(!q||l._b.includes(q)||(n.length>3&&(l.cnpj+' '+l.tel.join(' ')).includes(n)))).sort((a,b)=>devido(b)-devido(a)||(sit(b)==='ligar'||b.id===S.ab)-(sit(a)==='ligar'||a.id===S.ab)||ordem(a,b))}
 
@@ -197,12 +197,12 @@ function mapa(){
   else{const a=AJ[u]||[0,0];x+=a[0];y+=a[1];el('text',{x,y},g).textContent=u;el('text',{x,y:y+15,class:'n'},g)}
   const f=()=>{S.uf=S.uf===u?'':u;S.reg=S.cid='';S.ab='';lim=40;tudo();if(S.uf&&innerWidth<=760)$('tit').scrollIntoView({block:'start',behavior:'smooth'})};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}}
 }
-function pintaMapa(){const c={};for(const l of base())if(passa(l))c[l.uf]=(c[l.uf]||0)+1;
+function pintaMapa(){const c={};for(const l of base())if(l.id!=='teste'&&passa(l))c[l.uf]=(c[l.uf]||0)+1;
  for(const u in PATHS){const g=$('uf-'+u),n=c[u]||0,sel=S.uf===u||(S.reg&&REG[S.reg].includes(u))||(soMeus()&&meus().includes(u));
   g.firstChild.style.fill=n?K[COR[u]]:'#3a3a42';if(!FORA[u])g.querySelectorAll('text').forEach(t=>t.style.fill=n?'':'#c9c9d2');
   g.querySelector('.n').textContent=n?n.toLocaleString('pt-BR'):'';g.classList.toggle('on',!!sel);g.classList.toggle('off',!!(S.uf||S.reg||soMeus())&&!sel);
   g.setAttribute('aria-label',NOME[u]+', '+n+(n===1?' loja':' lojas'));g.setAttribute('aria-pressed',!!sel)}}
-function pintaHoje(){const h=dia(new Date());let a=0,b=0;const ids=new Map(L.map(l=>[l.id,l]));
+function pintaHoje(){const h=dia(new Date());let a=0,b=0;const ids=new Map(L.filter(l=>l.id!=='teste').map(l=>[l.id,l]));
  for(const[id,m]of M)if(ids.has(id))for(const x of m.hist||[])if((!EU||x.p===EU)&&dia(new Date(x.t))===h){a++;if(x.s==='agendou')b++}
  $('hojeT').textContent=eu()?'Hoje, '+eu().nome:'Hoje, equipe toda';$('nLig').textContent=a;$('nAge').textContent=b;$('nRet').textContent=L.filter(devido).length;$('barra').style.width=Math.min(100,a/(+$('meta').value||40)*100)+'%';
  const c=L.filter(l=>['agendou','retornar'].includes(sit(l))&&M.get(l.id).quando&&meu(M.get(l.id))).filter(l=>sit(l)==='retornar'||M.get(l.id).quando.slice(0,10)>=h).sort((x,y)=>M.get(x.id).quando<M.get(y.id).quando?-1:1).slice(0,4);
@@ -210,7 +210,7 @@ function pintaHoje(){const h=dia(new Date());let a=0,b=0;const ids=new Map(L.map
 function pintaFiltros(){const A=area(),n={};for(const l of A)n[sit(l)]=(n[sit(l)]||0)+1;
  $('regs').innerHTML=(meus().length?`<button data-reg="meus" aria-pressed="${!S.at&&soMeus()}">Meus estados (${meus().join(', ')})</button>`:'')+`<button data-reg="" aria-pressed="${!S.at&&!S.uf&&!soMeus()&&S.st!=='ja'}">Brasil todo</button><button data-ja="1" class="ja" aria-pressed="${S.st==='ja'}">${S.st==='ja'?'✓ ':''}Já foi cliente ${(S.at?L:A).filter(l=>l.ult).length.toLocaleString('pt-BR')}</button><button data-at="1" class="at" aria-pressed="${!!S.at}">${S.at?'✓ ':''}Ativos SIX ONE ${AT.length.toLocaleString('pt-BR')}</button>`;$('sts').hidden=!!S.at;
  $('sts').innerHTML=[['','Todas',A.length],['hoje','Retornos de hoje',A.filter(devido).length],...Object.entries(ST).map(([k,v])=>[k,v[0],n[k]||0])].map(([k,t,c])=>`<button data-st="${k}" aria-pressed="${S.st===k}">${t} ${c.toLocaleString('pt-BR')}</button>`).join('');
- const cs={};for(const l of base())if((!S.uf||l.uf===S.uf)&&(!S.reg||REG[S.reg].includes(l.uf)))cs[l.cidade]=(cs[l.cidade]||0)+1;
+ const cs={};for(const l of base())if(l.id!=='teste'&&(!S.uf||l.uf===S.uf)&&(!S.reg||REG[S.reg].includes(l.uf)))cs[l.cidade]=(cs[l.cidade]||0)+1;
  if(document.activeElement!==$('cid')||!S.cid)$('cid').innerHTML='<option value="">Todas as cidades</option>'+Object.keys(cs).sort((a,b)=>a.localeCompare(b,'pt')).map(c=>`<option value="${esc(c)}"${c===S.cid?' selected':''}>${esc(c)} (${cs[c]})</option>`).join('');
  $('tit').textContent=S.uf?NOME[S.uf]:S.reg?'Região '+S.reg:soMeus()?'Meus estados':'Todas as lojas';if(S.cid)$('tit').textContent=S.cid;if(S.at)$('tit').textContent='Ativos SIX ONE'+(S.cid||S.uf?', '+$('tit').textContent:'');if(S.st==='ja')$('tit').textContent='Já foi cliente'+(S.cid||S.uf||S.reg||soMeus()?', '+$('tit').textContent:'')+'. Parou há menos tempo primeiro'}
 const NT=s=>s>=97?['Excelente','#118a49','#35d883']:s>=92?['Muito bom','#b37a00','#ffc93c']:['Bom','#2a72dc','#74aeff'];
@@ -315,7 +315,7 @@ async function desfaz(){if(gravando)return;gravando=true;const id=S.ab,h=(M.get(
 
 const PER={hoje:'Hoje',semana:'Últimos 7 dias',mes:'Este mês',tudo:'Tudo'};
 function noPer(t){const d=new Date(t),h=new Date();return S.per==='tudo'||(S.per==='hoje'?dia(d)===dia(h):S.per==='mes'?dia(d).slice(0,7)===dia(h).slice(0,7):d>=new Date(h.getFullYear(),h.getMonth(),h.getDate()-6))}
-function pintaEq(){const N=new Map(L.map(l=>[l.id,l])),X=[];for(const[id,m]of M)if(N.has(id))for(const x of m.hist||[])if(noPer(x.t))X.push({...x,l:N.get(id)});
+function pintaEq(){const N=new Map(L.filter(l=>l.id!=='teste').map(l=>[l.id,l])),X=[];for(const[id,m]of M)if(N.has(id))for(const x of m.hist||[])if(noPer(x.t))X.push({...x,l:N.get(id)});
  const CA={};for(const[id,m]of M)if(m.cat&&N.has(id)&&noPer(m.cat.t))CA[m.cat.p]=(CA[m.cat.p]||0)+1;
  const C={};for(const x of X){const p=G.has(x.p)?x.p:'';(C[p]??={t:0})[x.s]=(C[p][x.s]||0)+1;C[p].t++}
  $('per').innerHTML=Object.entries(PER).map(([k,v])=>`<button data-per="${k}" aria-pressed="${S.per===k}">${v}</button>`).join('');
@@ -370,7 +370,7 @@ $('q').oninput=e=>{S.q=e.target.value;lim=40;pintaLista()};$('mais').onclick=mai
 $('meta').onchange=async()=>{const v=Math.max(1,Math.min(999,Math.round(+$('meta').value)||40));$('meta').value=v;pintaHoje();if(db&&pronto)try{await db.doc('config/geral').set({meta:v})}catch(e){$('sync').textContent='A meta não foi salva'}};
 
 async function inicio(v){if(v&&v.S)S={...S,...v.S};$('q').value=S.q;document.querySelector('main').inert=true;
- try{const pp=lista('perto').catch(()=>({}));L=(await Promise.all([...UFS,'ativos'].map(lista)));AT=L.pop();L=L.flat();PT=await pp}catch(e){$('sync').textContent=$('lmsg').textContent='Não consegui carregar a lista de lojas. Recarregue a página.';return}
+ try{const pp=lista('perto').catch(()=>({}));L=(await Promise.all([...UFS,'ativos'].map(lista)));AT=L.pop();L=L.flat();if(GS)L.push({id:'teste',nome:'Rogério teste',razao:'Loja de teste, só aparece para você',cnpj:'00000000000000',cidade:'Maringa',uf:'PR',end:'Loja de teste',cep:'',tel:[nuvem.col('config').get('confirma')?.tel].filter(Boolean)});PT=await pp}catch(e){$('sync').textContent=$('lmsg').textContent='Não consegui carregar a lista de lojas. Recarregue a página.';return}
   for(const l of[...L,...AT]){l.tel=l.tel||[];if(!/[a-z].*[a-z0-9]|\d.*[a-z]/.test(norm(l.nome))&&l.razao)l.nome=l.razao;l._b=norm([l.nome,l.razao,l.cidade].join(' '));l._n=norm(l.nome).replace(/^[^a-z0-9]+/,'')}
  for(const X of[L,AT])[...X].sort((a,b)=>/^\d/.test(a._n)-/^\d/.test(b._n)||(a._n<b._n?-1:a._n>b._n?1:0)).forEach((l,i)=>l._a=i);
  tudo();
