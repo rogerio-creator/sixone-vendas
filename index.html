@@ -183,7 +183,7 @@ let S={sem:'',vf:'',vr:'',tela:'lig',per:'hoje',fp:'',todos:false,cid:'',uf:'',r
 const sit=l=>M.get(l.id)?.s||'ligar';
 const meu=m=>!m?.p||m.p===EU||!EU;
 const devido=l=>{const m=M.get(l.id);return m?.s==='retornar'&&meu(m)&&(!m.quando||dia(new Date(m.quando))<=dia(new Date()))};
-const ATS=[['ativos','Ativos SIX ONE',[]],['ativos_club','Ativos CLUB',[]],['ativos_yonders','Ativos YONDERS',[]]],outra=()=>S.at&&S.at!=='ativos',atv=()=>ATS.find(a=>a[0]===S.at),base=()=>S.at?atv()[2]:L; // clientes ativos por marca, listas à parte que nunca entram na prospecção
+const ATS=[['ativos','Ativos SIX',[]],['ativos_club','Ativos CLUB',[]],['ativos_yonders','Ativos YONDERS',[]]],outra=()=>S.at&&S.at!=='ativos',atv=()=>ATS.find(a=>a[0]===S.at),base=()=>S.at?atv()[2]:L; // clientes ativos por marca, listas à parte que nunca entram na prospecção
 const soMeus=()=>!S.uf&&!S.reg&&!S.todos&&meus().length>0;
 // representante da loja: nos ativos da SIX ONE é o do relatório; na prospecção é quem atende a cidade ou o estado
 let RC=new Map();const repDe=l=>{if(S.at)return l.rep||'';const k=l.uf+l.cidade;let r=RC.get(k);if(r===undefined)RC.set(k,r=suger(l));return r},nomeRep=k=>k==='?'?'A definir':k==='fabrica'?'Fábrica':R.get(k)?.nome||k;
