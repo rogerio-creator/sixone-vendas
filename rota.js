@@ -28,7 +28,7 @@ function rotaMapa(cx,C,o){cx.classList.add('rm');cx.innerHTML='<svg role="group"
   ps.forEach(([x,y],i)=>{h+=`<circle cx="${x}" cy="${y}" r="14" fill="#fff" stroke="#050506" stroke-width="3" pointer-events="none"/><text class="num" x="${x}" y="${y}">${i+1}</text>`;const n=P[i][0],w=n.length*8.6;for(const yy of[y-21,y+31])if(cabe(x,yy,w)){h+=`<text class="lb f" x="${x}" y="${yy}">${rotaEsc(n)}</text>`;break}});
   [...C.keys()].filter(i=>!est.has(i)&&C[i][4]<25*v.k).sort((a,b)=>C[a][4]-C[b][4]).forEach(i=>{const x=px(C[i]),y=py(C[i])-8,n=C[i][0];if(cabe(x,y,n.length*7.6+6))h+=`<text class="lb" x="${x}" y="${y}">${rotaEsc(n)}</text>`});
   t.innerHTML=h};
- const foca=(m=45)=>{let A=o.rota().map(r=>C[r[0]]);if(A.length<2)A=C;const xs=A.map(c=>c[1]),ys=A.map(c=>c[2]),n=A===C?12:m,a=Math.min(...xs)-n,b=Math.max(...xs)+n,c=Math.min(...ys)-n,d=Math.max(...ys)+n;v.k=Math.min(W()/(b-a),H()/(d-c));v.x=W()/2-v.k*(a+b)/2;v.y=H()/2-v.k*(c+d)/2;pinta()};
+ const foca=(m=45)=>{let A=o.rota().map(r=>C[r[0]]);if(A.length<2||o.todo)A=C;const xs=A.map(c=>c[1]),ys=A.map(c=>c[2]),n=A===C?28:m,a=Math.min(...xs)-n,b=Math.max(...xs)+n,c=Math.min(...ys)-n,d=Math.max(...ys)+n;v.k=Math.min(W()/(b-a),H()/(d-c));v.x=W()/2-v.k*(a+b)/2;v.y=H()/2-v.k*(c+d)/2;pinta()};
  const zoom=(f,x=W()/2,y=H()/2)=>{const k=Math.max(.4,Math.min(9,v.k*f));f=k/v.k;v.x=x-(x-v.x)*f;v.y=y-(y-v.y)*f;v.k=k;pinta()};
  // a linha anda da saída ao destino, busca cada cidade e pinga quando chega
  const anda=()=>{pinta();const F=o.faixa(),ln=t.querySelector('.vm');if(!F||!ln)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches){o.passo?.([...F.keys()],true);return}
