@@ -5,7 +5,7 @@ const rotaChave=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const rotaEsc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rotaNome=n=>String(n).split('/')[0];
 // junta os estados do representante num mapa só; o x dos arquivos vem em km no equador e encolhe conforme a latitude
-async function rotaCidades(ufs){const L=(await Promise.all(ufs.split(',').map(u=>fetch('rotas/'+u+'.json?v=2').then(r=>{if(!r.ok)throw 0;return r.json()}).then(l=>l.map(c=>[...c,u]))))).flat(),
+async function rotaCidades(ufs){const L=(await Promise.all(ufs.split(',').map(u=>fetch('rotas/'+u+'.json?v=3').then(r=>{if(!r.ok)throw 0;return r.json()}).then(l=>l.map(c=>[...c,u]))))).flat(),
  m=L.reduce((s,c)=>s+c[2],0)/L.length/110.9*Math.PI/180,k=Math.cos(m);
  return L.map(c=>[c[0],c[1]*k,c[2],c[3],c[4],c[5].replace(/(-?[\d.]+) (-?[\d.]+)/g,(_,x,y)=>(x*k).toFixed(1)+' '+y),c[6]])}
 // a cidade é guardada como Nome/UF; as primeiras rotas têm só o nome
@@ -42,7 +42,7 @@ function rotaMapa(cx,C,o){cx.classList.add('rm');cx.innerHTML='<svg role="group"
  const anda=()=>{pinta();const F=o.faixa(),ln=t.querySelector('.vm');if(!F||!ln)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches){o.passo?.([...F.keys()],true);return}
   const T=ln.getTotalLength(),fila=[...F].sort((a,b)=>a[1].s-b[1].s),fim=fila.at(-1)[1].s,ms=Math.min(5000,1800+fila.length*55),el=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e};
   const cab=el('circle',{class:'pt',r:8});ln.after(cab);ln.style.strokeDasharray=T;F.forEach((_,i)=>cs[i].style.fill='#26262c');t.querySelectorAll('[data-p]').forEach(e=>e.style.visibility='hidden');
-  let ini,n=0;const passo=now=>{ini??=now;const u=Math.min(1,(now-ini)/ms),p=ln.getPointAtLength(T*u);ln.style.strokeDashoffset=T*(1-u);cab.setAttribute('cx',p.x);cab.setAttribute('cy',p.y);
+  let ini,n=0;const passo=now=>{if(!ln.isConnected)return;ini??=now;const u=Math.min(1,(now-ini)/ms),p=ln.getPointAtLength(T*u);ln.style.strokeDashoffset=T*(1-u);cab.setAttribute('cx',p.x);cab.setAttribute('cy',p.y);
    while(n<fila.length&&(u===1||fila[n][1].s<=fim*u)){const i=fila[n++][0],x=v.x+C[i][1]*v.k,y=v.y+C[i][2]*v.k;cs[i].style.fill='';const d=t.querySelector(`[data-p="${i}"]`);if(d)d.style.visibility='';ln.before(el('line',{class:'fio',x1:p.x,y1:p.y,x2:x,y2:y}));t.append(el('circle',{class:'on',cx:x,cy:y,r:9}))}
    o.passo?.(fila.slice(0,n).map(f=>f[0]),u===1);if(u<1)qd=requestAnimationFrame(passo);else cab.remove()};qd=requestAnimationFrame(passo)};
  const loc=e=>{const r=sv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
