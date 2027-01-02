@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>SIX ONE VENDAS</title>
-<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#050506"><link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png"><meta property="og:title" content="SIX ONE"><meta property="og:image" content="https://rogerio-creator.github.io/sixone-vendas/link.png?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="1200"><meta name="apple-mobile-web-app-title" content="SIX ONE">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#050506"><link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png"><meta property="og:title" content="SIX ONE"><meta property="og:image" content="https://rogerio-creator.github.io/sixone-vendas/link-six.png?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="1200"><meta name="apple-mobile-web-app-title" content="SIX ONE">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap">
 <style>.lj .wpp,.lj .cat{white-space:nowrap}@media(min-width:601px){.lj .cp .row>.wpp{box-sizing:border-box;width:124px;padding-left:0;padding-right:0;justify-content:center;text-align:center}.lj .cp .row>.cat{box-sizing:border-box;width:152px;padding-left:0;padding-right:0;justify-content:center;text-align:center}}.lj .cat.foi{color:#35d883;border-color:#35d883}.cu{display:none}
@@ -377,7 +377,7 @@ async function desfaz(){if(gravando)return;gravando=true;const id=S.ab,h=(M.get(
 
 // LIVES: atendimento por vídeo. lives/<loja> guarda os links; livest/<loja> diz quem está na sala; pedidos/<loja>-<hora> é o que o cliente comprou
 const SUB=['rot','vis','liv','ped'];let LV=new Map(),LT=new Map(),PE=new Map(),PR={},CL={},PB=[];
-const chave=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x&31]).join(''),urlLive=t=>new URL('live.html?v=2',location.href).href.split('#')[0]+'#'+t;
+const chave=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x&31]).join(''),urlLive=t=>new URL('live.html?v=3',location.href).href.split('#')[0]+'#'+t;
 const lives=()=>L.filter(l=>ehLive(M.get(l.id))),atds=()=>CL.at||[],recente=x=>x&&Date.now()-Date.parse(x)<45000,zapL=l=>cel(l)||l.tel[0]||'';
 async function gLive(id,x){const n={...LV.get(id),...x};LV.set(id,n);try{await db.doc('lives/'+id).set(n);$('sync').textContent=''}catch(e){$('sync').textContent='Não salvou a live. Confira a internet.'}repinta()}
 const criando=new Set();function garante(l){if(!l||LV.has(l.id)||criando.has(l.id)||!pronto)return;criando.add(l.id);gLive(l.id,{tc:chave(),ta:chave(),sala:chave(),loja:l.nome,cidade:l.cidade+' - '+l.uf,tel:zapL(l)}).finally(()=>criando.delete(l.id))}
