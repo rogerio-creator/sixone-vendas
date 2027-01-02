@@ -109,7 +109,7 @@ function toca(){const v=$('v');v.muted=!CL.som;if(CL.st&&v.srcObject!==CL.st)v.s
 function solta(){try{CL.pc?.close()}catch(e){}CL.pc=null;CL.ok=false;CL.st=null}
 function oi(){if(CL.entrou&&!CL.ok&&Date.now()-CL.t0>9000){CL.t0=Date.now();CL.desde||=CL.fabrica?Date.now():0;K.manda('oi',{id:CL.id})}}
 function liga(){if(K)return;K=canal('live-'+D.sala,async(ev,p)=>{
-  if(ev==='aovivo'){CL.fabrica=Date.now();CL.t0=0;oi();msgCl()}else if(ev==='peca'){if(PM.has(p.r)&&p.r!==no){no=p.r;pecaCl();letreiro(no)}}else if(ev==='chat'&&p.de==='f')chegou(p);else if(ev==='fim'){solta();CL.fabrica=0;CL.desde=0;pintaCl()}
+  if(ev==='aovivo'){CL.fabrica=Date.now();CL.t0=0;oi();msgCl()}else if(ev==='peca'){CL.tp=Date.now();if(PM.has(p.r)&&p.r!==no){no=p.r;pecaCl();letreiro(no)}}else if(ev==='chat'&&p.de==='f')chegou(p);else if(ev==='fim'){solta();CL.fabrica=0;CL.desde=0;pintaCl()}
   else if(p.to!==CL.id)return;else if(ev==='ice')CL.pc?.addIceCandidate(p.c).catch(()=>{});
   else if(ev==='oferta'){solta();CL.fabrica=Date.now();const pc=CL.pc=new RTCPeerConnection({iceServers:ICE});pc.ontrack=e=>{CL.st=e.streams[0]||CL.st||new MediaStream([e.track])};pc.onicecandidate=e=>{if(e.candidate)K.manda('ice',{to:'f',id:CL.id,c:e.candidate})};
    pc.onconnectionstatechange=()=>{if(CL.pc!==pc)return;if(pc.connectionState==='connected'){CL.ok=true;CL.desde=0;pintaCl();toca()}else if(['failed','closed','disconnected'].includes(pc.connectionState)){solta();CL.t0=0;CL.desde=Date.now();pintaCl()}};
@@ -129,7 +129,7 @@ function pintaF(){const on=!!F.st,n=nCl(),esp=F.cliente&&Date.now()-F.cliente<40
  const m=$('msg');m.hidden=on;if(!on){const h=`<h1>${esc(D.loja)}</h1><p>${esc(D.cidade)}<br>Live marcada para <b>${qdo()}</b></p>${esp?'<p style="color:var(--vd);font-weight:800">O cliente já está esperando você</p>':''}<button class="rx cheio" id="com" style="width:auto">Começar a live</button><p class="mut">Antes, toque em Escolher peças e separe as que vai mostrar.</p>`;if(m._h!==h){m._h=h;m.innerHTML=h;$('com').onclick=comeca}}
  $('fila').innerHTML=FILA.map(r=>{const p=PM.get(r);return p?`<button data-ref="${esc(r)}" aria-pressed="${r===no}">${foto(p)}${esc(r)}</button>`:''}).join('');$('fila').querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'});$('prox').disabled=!FILA.length;
  const V=valem(),k=V.length,q=V.reduce((a,x)=>a+x.q,0),v=V.reduce((a,x)=>a+ +x.total,0);$('car').hidden=!k;$('car').innerHTML=`<span>Pedido: ${pcs(q)} · ${rs(v)}</span><span>${q<D.min?'Faltam '+(D.min-q)+' ›':'Ver ›'}</span>`}
-function noAr(r){if(!PM.has(r))return;no=r;if(!FILA.includes(r)){FILA.push(r);salvaF()}K?.manda('peca',{r});letreiro(r);rpc('live_sinal',{peca:r}).catch(()=>{});pintaF()}
+function noAr(r){if(!PM.has(r))return;no=r;F.tp=Date.now();if(!FILA.includes(r)){FILA.push(r);salvaF()}K?.manda('peca',{r});letreiro(r);rpc('live_sinal',{peca:r}).catch(()=>{});pintaF()}
 function proxima(){if(!FILA.length)return separa();noAr(FILA[(FILA.indexOf(no)+1)%FILA.length])}
 addEventListener('keydown',e=>{if(FAB&&F.st&&!dlg.open&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&['PageDown','ArrowRight','ArrowDown','Enter',' ','AudioVolumeUp'].includes(e.key)){e.preventDefault();proxima()}});
 function separa(){sheet(`<h2>Escolher peças</h2><input id="sq" type="search" placeholder="Referência ou nome" aria-label="Buscar peça" value="${esc(F.q)}"><p class="mut">${F.st?'Toque em Mostrar para colocar no ar agora, ou em Separar para deixar na fila.':'Separe as peças na ordem em que vai mostrar.'}</p><div id="sep" style="display:grid;gap:7px"></div>`);
@@ -156,7 +156,7 @@ addEventListener('pagehide',()=>{if(FAB&&F.st)K?.manda('fim',{})});
 /* ---------- começo ---------- */
 // presença: a cada 15 s os dois lados se avisam pelo banco; serve também de reserva se o canal falhar
 const perto=x=>x&&Date.now()-Date.parse(x)<40000;
-async function sinal(){if(document.hidden)return;if(!FAB&&!CL.entrou)return;try{const s=await rpc('live_sinal',FAB&&F.st?{peca:no||null}:{});if(s.erro)return;if(FAB){if(perto(s.cl))F.cliente=Date.parse(s.cl);pintaF()}else if(s.peca&&s.peca!==no&&PM.has(s.peca)&&perto(s.fa)){no=s.peca;pecaCl();letreiro(no)}}catch(e){}}
+async function sinal(){if(document.hidden)return;if(!FAB&&!CL.entrou)return;try{const s=await rpc('live_sinal',FAB&&F.st&&Date.now()-(F.tp||0)>4000?{peca:no||null}:{});if(s.erro)return;if(FAB){if(perto(s.cl))F.cliente=Date.parse(s.cl);pintaF()}else if(s.peca&&s.peca!==no&&Date.now()-(CL.tp||0)>20000/* a peça que chegou ao vivo vale mais que esta conferência, que pode vir atrasada */&&PM.has(s.peca)&&perto(s.fa)){no=s.peca;pecaCl();letreiro(no)}}catch(e){}}
 async function comeco(){if(!tk)return aviso('Link incompleto','Abra de novo pela mensagem do WhatsApp.');aviso('Abrindo…','');
  try{[D,P]=await Promise.all([rpc('live_ver',{}),fetch('catalogo/pecas.json').then(r=>r.json())])}catch(e){return aviso('Sem conexão','Confira a internet e abra o link de novo.')}
  if(D.erro)return aviso('Este atendimento não está mais marcado','Chame a SIX ONE no WhatsApp para marcar outro horário.');
